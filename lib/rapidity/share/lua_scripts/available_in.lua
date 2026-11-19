@@ -131,9 +131,12 @@ local function process_all_limits(limit_keys, needed, time_now)
     -- Пересчитываем текущее количество токенов
     limit:update(time_now)
     
-    -- Продлеваем жизнь ключу, так как идет активная проверка лимита
-    -- раньше был GT, но он только с версии 7 (GT - только если новый TTL больше текущего остатка)
-    redis.call("EXPIRE", limit.key, key_ttl)
+    -- Продлеваем жизнь ключу, так как идет активная проверка лимита:
+    -- устанавливаем TTL только если на ключе нет TTL или текущий остаток
+    -- меньше устанавливаемого (раньше был GT, но он только с версии 7)
+    if redis.call("TTL", limit.key) < key_ttl then
+      redis.call("EXPIRE", limit.key, key_ttl)
+    end
     
     -- Сохраняем время ожидания для текущего лимита
     table.insert(wait_times, limit:available_in(needed))

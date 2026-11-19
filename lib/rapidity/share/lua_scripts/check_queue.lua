@@ -36,10 +36,13 @@ local function check_queue()
 
   local semaphore = tonumber(semaphore_str) or 0
 
-  -- Продлеваем жизнь ключу
-  -- раньше был GT, но он только с версии 7 (GT - только если новый TTL больше текущего остатка)
+  -- Продлеваем жизнь ключу: устанавливаем TTL только если на ключе нет TTL
+  -- или текущий остаток меньше устанавливаемого
+  -- (раньше был GT, но он только с версии 7),
   -- так как идет активная проверка лимита.
-  redis.call("EXPIRE", limit_key, key_ttl)
+  if redis.call("TTL", limit_key) < key_ttl then
+    redis.call("EXPIRE", limit_key, key_ttl)
+  end
   
   -- Возвращаем успешный результат и текущее доступное количество мест
   return {

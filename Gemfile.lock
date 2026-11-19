@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    rapidity (0.0.8)
+    rapidity (0.0.9)
       activesupport
       connection_pool
       ostruct

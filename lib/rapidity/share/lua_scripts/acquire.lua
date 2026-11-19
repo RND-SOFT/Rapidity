@@ -139,9 +139,12 @@ local function process_all_limits(limit_keys, requested, current_time)
     local key = limit_keys[i]
     local limit = Limit:new(key)
     if limit.exists then
-      -- Продлеваем жизнь ключу, чтобы он не удалился, если к нему активно обращаются.
-      -- раньше был GT, но он только с версии 7 (GT - только если новый TTL больше текущего остатка)
-      redis.call("EXPIRE", limit.key, key_ttl)
+      -- Продлеваем жизнь ключу, чтобы он не удалился, если к нему активно обращаются:
+      -- устанавливаем TTL только если на ключе нет TTL или текущий остаток меньше
+      -- устанавливаемого (раньше был GT, но он только с версии 7)
+      if redis.call("TTL", limit.key) < key_ttl then
+        redis.call("EXPIRE", limit.key, key_ttl)
+      end
       table.insert(limits, limit)
     end
   end

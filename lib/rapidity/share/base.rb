@@ -6,7 +6,7 @@ module Rapidity
 
       LUA_SCRIPTS = []
       BASE_SCRIPTS = [:list, :info, :reset, :delete]
-      DEFAULT_KEY_TTL = 6000
+      DEFAULT_KEY_TTL = 1.day
 
       MX = Monitor.new
 

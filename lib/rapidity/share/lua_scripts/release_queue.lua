@@ -120,9 +120,12 @@ local function process_all_queues(limit_keys, released_tokens, ttl)
       end
     end
 
-    -- Продлеваем жизнь ключу 
-    -- раньше был GT, но он только с версии 7 (GT - только если новый TTL больше текущего остатка)
-    redis.call("EXPIRE", limit.key, ttl)
+    -- Продлеваем жизнь ключу: устанавливаем TTL только если на ключе нет TTL
+    -- или текущий остаток меньше устанавливаемого
+    -- (раньше был GT, но он только с версии 7)
+    if redis.call("TTL", limit.key) < ttl then
+      redis.call("EXPIRE", limit.key, ttl)
+    end
   end
 
   -- Если ни у одного лимита очередь не включена, вернем 0

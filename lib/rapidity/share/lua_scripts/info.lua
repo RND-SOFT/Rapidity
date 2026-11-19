@@ -28,9 +28,12 @@ local function info()
     return {"result", "false", "error", "key_not_found"}
   end
 
-  -- Продлеваем жизнь ключу 
-  -- раньше был GT, но он только с версии 7 (GT - только если новый TTL больше текущего остатка)
-  redis.call("EXPIRE", limit_key, key_ttl)
+  -- Продлеваем жизнь ключу: устанавливаем TTL только если на ключе нет TTL
+  -- или текущий остаток меньше устанавливаемого
+  -- (раньше был GT, но он только с версии 7)
+  if redis.call("TTL", limit_key) < key_ttl then
+    redis.call("EXPIRE", limit_key, key_ttl)
+  end
   
   return {"result", "true", "info", {limit_key, data}}
 end

@@ -51,9 +51,12 @@ local function reset()
     "last_used", current_time
   )
 
-  -- Продлеваем жизнь ключу
-  -- раньше был GT, но он только с версии 7 (GT - только если новый TTL больше текущего остатка)
-  redis.call("EXPIRE", limit_key, key_ttl)
+  -- Продлеваем жизнь ключу: устанавливаем TTL только если на ключе нет TTL
+  -- или текущий остаток меньше устанавливаемого
+  -- (раньше был GT, но он только с версии 7)
+  if redis.call("TTL", limit_key) < key_ttl then
+    redis.call("EXPIRE", limit_key, key_ttl)
+  end
   
   -- Возвращаем успешный результат и обновленные данные
   return {"result", "true", "info", {limit_key, redis.call("HGETALL", limit_key)}}
